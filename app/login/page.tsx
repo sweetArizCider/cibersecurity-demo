@@ -8,11 +8,13 @@ export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError('');
+    setSuccess('');
     setLoading(true);
     try {
       const res = await fetch('/api/auth/login', {
@@ -21,13 +23,14 @@ export default function LoginPage() {
         body: JSON.stringify({ username, password }),
       });
       if (res.ok) {
+        setSuccess('Contraseña correcta. Redirigiendo...');
         router.push('/verify');
       } else {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         setError(data.error ?? 'No se pudo iniciar sesión');
       }
     } catch {
-      setError('Error de red');
+      setError('Error de red. Revisa tu conexión...');
     } finally {
       setLoading(false);
     }
@@ -42,7 +45,7 @@ export default function LoginPage() {
           <span className="step" />
         </div>
         <h1>Iniciar sesión</h1>
-        <p className="subtitle">Paso 1 de 2 · usuario y contraseña</p>
+        <p className="subtitle">Paso 1 de 2 - usuario y contraseña</p>
 
         <label htmlFor="username">Usuario</label>
         <input
@@ -66,9 +69,10 @@ export default function LoginPage() {
         />
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Verificando…' : 'Continuar'}
+          {loading ? 'Verificando...' : 'Continuar'}
         </button>
 
+        {success && <div className="success">{success}</div>}
         {error && <div className="error">{error}</div>}
       </form>
     </main>

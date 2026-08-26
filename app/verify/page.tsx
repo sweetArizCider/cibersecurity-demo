@@ -8,12 +8,14 @@ export default function VerifyPage() {
   const [token, setToken] = useState('');
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
+  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
 
   const requestCode = useCallback(async () => {
     setError('');
     setInfo('');
+    setSuccess('');
     setSending(true);
     try {
       const res = await fetch('/api/auth/request-code', { method: 'POST' });
@@ -28,7 +30,7 @@ export default function VerifyPage() {
         setError(data.error ?? 'No se pudo enviar el código');
       }
     } catch {
-      setError('Error de red');
+      setError('Error de red. Revisa tu conexión...');
     } finally {
       setSending(false);
     }
@@ -41,6 +43,7 @@ export default function VerifyPage() {
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError('');
+    setSuccess('');
     setLoading(true);
     try {
       const res = await fetch('/api/auth/verify', {
@@ -49,13 +52,15 @@ export default function VerifyPage() {
         body: JSON.stringify({ token }),
       });
       if (res.ok) {
+        setInfo('');
+        setSuccess('Código correcto. Entrando...');
         router.push('/dashboard');
       } else {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         setError(data.error ?? 'Código inválido');
       }
     } catch {
-      setError('Error de red');
+      setError('Error de red. Revisa tu conexión...');
     } finally {
       setLoading(false);
     }
@@ -70,7 +75,7 @@ export default function VerifyPage() {
           <span className="step active" />
         </div>
         <h1>Verificación en dos pasos</h1>
-        <p className="subtitle">Paso 2 de 2 · código enviado a tu teléfono por la VPN</p>
+        <p className="subtitle">Paso 2 de 2 - código enviado a tu teléfono por la VPN</p>
 
         <label htmlFor="token">Código de 6 dígitos</label>
         <input
@@ -87,13 +92,14 @@ export default function VerifyPage() {
         />
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Verificando…' : 'Entrar'}
+          {loading ? 'Verificando...' : 'Entrar'}
         </button>
 
         <button type="button" className="logout" onClick={requestCode} disabled={sending}>
-          {sending ? 'Enviando…' : 'Reenviar código'}
+          {sending ? 'Enviando...' : 'Reenviar código'}
         </button>
 
+        {success && <div className="success">{success}</div>}
         {info && <div className="info">{info}</div>}
         {error && <div className="error">{error}</div>}
       </form>
